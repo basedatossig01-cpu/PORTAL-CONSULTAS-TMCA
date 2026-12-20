@@ -227,6 +227,20 @@
     "Sin plantación": "Sin plantación registrada",
     "M6 pago completo": "Ciclo de pagos TMCA completo"
   };
+  const EVAL = {
+    "SIN_ACCION_MODELO": "Cumple (monitoreo satelital)",
+    "SIN_ACCION_MANUAL": "Cumple (revisión del monitoreo satelital)",
+    "SIN_ACCION_FORMULARIO": "Cumple (fiscalización)",
+    "CUMPLE T6": "Cumple (evaluación T6 2026)",
+    "NO CUMPLE T6": "No cumple (evaluación T6 2026)",
+    "NO_CUMPLE_FORMULARIO": "No cumple (fiscalización)",
+    "SIN PRENDIMIENTO ANTERIOR": "No cumplió en TMCA 2025",
+    "M6 PAGO COMPLETO": "Ciclo de pagos completo",
+    "MODELO 5": "Modelo 5 (sin TMCA)",
+    "A VERIFICAR": "En verificación",
+    "A VERIFICAR T6": "En verificación (T6)",
+    "EN ESPERA T1": "En espera de fiscalización de plantación"
+  };
   const VENT = [];
   function abrir(i) { const v = VENT[i]; $("modalTit").textContent = v.t; $("modalCuerpo").innerHTML = v.h; $("modal").classList.remove("oculto"); }
   $("modalX").onclick = () => $("modal").classList.add("oculto");
@@ -269,7 +283,7 @@
         fila("Prendimiento", r.pf ? r.pf + "%" : ""), fila("Resultado", r.rf), fila("Reposición", [r.frep, r.erep].filter(Boolean).join(" · "))));
     h += boton("🛰️ Monitoreo y T6", dl(
         fila("Monitoreo satelital", r.sat), fila("Fecha T6 2026", r.ft6), fila("Prendimiento T6 2026", r.t6 ? parseFloat(r.t6) + "%" : ""),
-        fila("Resultado T6 2026", r.r6), fila("Acción final (Power BI)", r.af)));
+        fila("Resultado T6 2026", r.r6), fila("Resultado de la evaluación", EVAL[(r.af || "").toUpperCase()] || r.af)));
     const cond = "siempre que su parcela siga cumpliendo las condiciones mínimas al momento del pago";
     let expl;
     if (cobra && !r.p27) expl = `Con este pago de <b>${usd(r.p26)}</b> completa el total que le corresponde por su modelo (${usd(tot)}). Con esto se cierra su ciclo de pagos TMCA.`;
