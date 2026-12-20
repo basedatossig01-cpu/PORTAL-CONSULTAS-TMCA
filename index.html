@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Consulta TMCA 2026 - PROEZA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    :root { --verde: #1b5e20; --verde2: #2e7d32; --claro: #e8f5e9; --rojo: #c62828; --rojoc: #ffebee; --gris: #5f6b60; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; font-family: Arial, sans-serif; background: #f3f6f2; color: #111; }
+    header { background: var(--verde); color: white; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+    header img { width: 92px; background: white; padding: 5px; border-radius: 8px; }
+    header h1 { margin: 0; font-size: 20px; line-height: 1.2; }
+    header p { margin: 2px 0 0; font-size: 13px; color: #d6e8d8; }
+    main { max-width: 760px; margin: 0 auto; padding: 14px; }
+    .card { background: white; border-radius: 12px; padding: 14px; box-shadow: 0 1px 6px rgba(0,0,0,.12); margin-bottom: 12px; }
+    label { font-weight: bold; display: block; margin-bottom: 6px; }
+    input { width: 100%; height: 48px; font-size: 18px; padding: 0 12px; border: 2px solid #b9c7b9; border-radius: 10px; }
+    input:focus { outline: none; border-color: var(--verde); }
+    .fila { display: flex; gap: 8px; }
+    .fila input { flex: 1; }
+    button { height: 48px; border: none; border-radius: 10px; background: var(--verde); color: white; font-weight: bold; font-size: 16px; padding: 0 18px; cursor: pointer; }
+    button.sec { background: #e0e0e0; color: #333; height: 36px; font-size: 13px; }
+    .chk { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; }
+    .chk input { width: 20px; height: 20px; }
+    .msg { margin-top: 10px; font-size: 14px; color: var(--gris); }
+    .err { color: var(--rojo); font-weight: bold; }
+    .oculto { display: none; }
+
+    .estado { border-radius: 12px; padding: 14px 16px; color: white; margin-bottom: 12px; }
+    .estado.si { background: var(--verde2); }
+    .estado.no { background: var(--rojo); }
+    .estado.pend { background: #f2a900; color: #1d1d1d; }
+    .quien { background: #e3f2fd; border-left: 5px solid #1565c0; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 16px; }
+    .estado .grande { font-size: 24px; font-weight: bold; }
+    .estado .motivo { margin-top: 6px; font-size: 15px; line-height: 1.4; }
+    .aviso-ci { background: #fff3c4; border-left: 5px solid #f2a900; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 15px; }
+
+    h2 { font-size: 16px; margin: 0 0 10px; color: var(--verde); border-bottom: 1px solid #dfe7df; padding-bottom: 6px; }
+    dl { display: grid; grid-template-columns: minmax(110px, 40%) 1fr; gap: 6px 12px; margin: 0; font-size: 15px; }
+    dt { color: var(--gris); }
+    dd { margin: 0; font-weight: bold; overflow-wrap: anywhere; }
+
+    .montos { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    .monto { background: var(--claro); border-radius: 10px; padding: 10px; }
+    .monto.dest { background: var(--verde); color: white; }
+    .monto small { display: block; font-size: 12px; opacity: .85; }
+    .monto b { font-size: 20px; }
+    .monto i { font-style: normal; display: block; font-size: 13px; margin-top: 2px; }
+    .barra { height: 14px; background: #e0e0e0; border-radius: 99px; overflow: hidden; display: flex; margin: 12px 0 4px; }
+    .barra span { display: block; height: 100%; }
+    .leyenda { font-size: 12px; color: var(--gris); display: flex; gap: 12px; flex-wrap: wrap; }
+    .leyenda b { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+    th, td { padding: 6px 4px; border-bottom: 1px solid #eee; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--gris); font-weight: normal; font-size: 12px; }
+    .btn-link { display: inline-block; margin-top: 10px; background: var(--verde2); color: white; text-decoration: none; padding: 10px 14px; border-radius: 8px; font-weight: bold; }
+    .pie { text-align: center; font-size: 12px; color: var(--gris); padding: 10px 0 30px; }
+    @media (max-width: 480px) { header img { width: 66px; } header h1 { font-size: 17px; } dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 8px; } }
+    /* ---- ficha resumida + ventanas ---- */
+    .res { border-radius: 14px; overflow: hidden; background: white; box-shadow: 0 1px 4px rgba(0,0,0,.12); margin-bottom: 14px; }
+    .res .cab { padding: 14px 16px; color: white; }
+    .res .cab { border-left: 6px solid; }
+    .res .cab.si { background: #e8f5e9; color: #1b5e20; border-color: #2e7d32; }
+    .res .cab.no { background: #fbeceb; color: #7f1d1d; border-color: #c62828; }
+    .res .cab.pend { background: #fff6dc; color: #6b4b00; border-color: #e0a000; }
+    .res .mot { color: #222; }
+    .res .est { font-size: 13px; font-weight: bold; letter-spacing: .5px; opacity: .9; }
+    .res .cat { font-size: 22px; font-weight: bold; margin-top: 2px; }
+    .res .mot { margin-top: 8px; font-size: 15px; line-height: 1.4; }
+    .res .cuerpo { padding: 12px 16px; }
+    .clave { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .clave div { background: var(--claro); border-radius: 8px; padding: 8px 10px; }
+    .clave small { display: block; color: var(--gris); font-size: 12px; }
+    .clave b { font-size: 15px; overflow-wrap: anywhere; }
+    .clave .ancho { grid-column: 1 / -1; }
+    .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .botones button { height: 44px; font-size: 14px; background: #eef4ee; color: var(--verde); border: 1px solid #cfe0cf; }
+    .botones button.alerta { background: #fdecea; color: #b71c1c; border-color: #f5c6c2; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
+    .modal.oculto { display: none; }
+    .modal .caja { background: white; width: 100%; max-width: 560px; max-height: 85vh; overflow: auto; border-radius: 16px 16px 0 0; padding: 16px; }
+    .modal .tit { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal .tit h2 { border: 0; margin: 0; padding: 0; }
+    .modal .x { width: 40px; height: 40px; border-radius: 50%; background: #eee; color: #333; font-size: 20px; padding: 0; }
+    @media (min-width: 700px) { .modal { align-items: center; } .modal .caja { border-radius: 16px; } }
+  </style>
+</head>
+<body>
+<header>
+  <img src="Logo PROEZA (1).png" alt="PROEZA">
+  <div><h1>Consulta de participantes TMCA 2026</h1><p>Uso exclusivo de técnicos de campo</p></div>
+</header>
+
+<main>
+  <!-- CLAVE -->
+  <section id="pantallaClave" class="card">
+    <label for="clave">Clave del portal</label>
+    <div class="fila"><input id="clave" type="password" autocomplete="current-password"><button id="btnEntrar">Entrar</button></div>
+    <label class="chk"><input id="recordar" type="checkbox" checked> Recordar la clave en este celular</label>
+    <div id="msgClave" class="msg">Cargando datos…</div>
+  </section>
+
+  <!-- BUSCADOR -->
+  <section id="pantallaBuscar" class="card oculto">
+    <label for="q">Cédula (titular, titular secundario o autorizado) o código de sobre</label>
+    <div class="fila"><input id="q" inputmode="text" autocomplete="off" placeholder="Ej: 6789104 (sin puntos) o B042"><button id="btnBuscar">Buscar</button></div>
+    <div id="msgBuscar" class="msg"></div>
+    <div style="margin-top:10px;text-align:right"><button class="sec" id="btnSalir">Cerrar sesión</button></div>
+  </section>
+
+  <div id="resultado"></div>
+  <div id="modal" class="modal oculto"><div class="caja"><div class="tit"><h2 id="modalTit"></h2><button class="x" id="modalX">✕</button></div><div id="modalCuerpo"></div></div></div>
+  <div class="pie" id="pie"></div>
+</main>
+
+<script>
+{
+  const VISOR_COBRO = "https://basedatossig01-cpu.github.io/POSIBLES-LOCALES-DE-COBRO-TMCA2026/";
+  const CLAVE_KEY = "tmca_portal_clave_v1";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const usd = v => "USD " + Number(v || 0).toLocaleString("es-PY", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const ciFmt = v => v ? Number(v).toLocaleString("es-PY") : "-";
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const hex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+
+  let DATA = null, kAes = null, kMac = null;
+
+  // ---------- Carga de datos ----------
+  fetch("data.json", { cache: "no-store" }).catch(() => fetch("data.json"))
+    .then(r => r.json())
+    .then(d => {
+      DATA = d;
+      $("pie").textContent = `Datos actualizados al ${d.gen}.`;
+      $("msgClave").textContent = "Ingresá la clave que te pasó coordinación.";
+      let guardada = null; try { guardada = localStorage.getItem(CLAVE_KEY); } catch (e) {}
+      if (guardada) entrar(guardada, true);
+    })
+    .catch(() => { $("msgClave").innerHTML = '<span class="err">No se pudieron cargar los datos. Revisá la conexión.</span>'; });
+
+  // ---------- Clave ----------
+  async function derivar(clave) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave), "PBKDF2", false, ["deriveBits"]);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: b64(DATA.salt), iterations: DATA.it }, base, 512));
+    kAes = await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-GCM", false, ["decrypt"]);
+    kMac = await crypto.subtle.importKey("raw", bits.slice(32), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  }
+  async function descifrar(t) {
+    const b = b64(t);
+    const p = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, kAes, b.slice(12));
+    return JSON.parse(new TextDecoder().decode(p));
+  }
+  async function entrar(clave, auto) {
+    if (!DATA) return;
+    if (!window.crypto || !crypto.subtle) { $("msgClave").innerHTML = '<span class="err">Este navegador no es compatible. Abrí el link en Chrome.</span>'; return; }
+    $("msgClave").textContent = "Verificando…";
+    try {
+      await derivar(clave);
+      if (await descifrar(DATA.chk) !== "ok") throw 0;
+    } catch (e) {
+      kAes = kMac = null;
+      try { localStorage.removeItem(CLAVE_KEY); } catch (x) {}
+      $("msgClave").innerHTML = auto ? "Ingresá la clave del portal." : '<span class="err">Clave incorrecta.</span>';
+      return;
+    }
+    try { if ($("recordar").checked) localStorage.setItem(CLAVE_KEY, clave); } catch (e) {}
+    $("pantallaClave").classList.add("oculto");
+    $("pantallaBuscar").classList.remove("oculto");
+    $("q").focus();
+  }
+  $("btnEntrar").onclick = () => entrar($("clave").value.trim());
+  $("clave").addEventListener("keydown", e => { if (e.key === "Enter") entrar($("clave").value.trim()); });
+  $("btnSalir").onclick = () => {
+    try { localStorage.removeItem(CLAVE_KEY); } catch (e) {}
+    kAes = kMac = null; $("clave").value = ""; $("resultado").innerHTML = "";
+    $("pantallaBuscar").classList.add("oculto"); $("pantallaClave").classList.remove("oculto");
+    $("msgClave").textContent = "Sesión cerrada.";
+  };
+
+  // ---------- Búsqueda ----------
+  async function idBusqueda(txt) {
+    return hex(await crypto.subtle.sign("HMAC", kMac, new TextEncoder().encode(txt))).slice(0, 24);
+  }
+  async function buscar() {
+    let q = $("q").value.trim().toUpperCase().replace(/[.\s-]/g, "");
+    if (/^[A-Z]+\d+$/.test(q)) { const m = q.match(/^([A-Z]+)(\d+)$/); q = m[1] + m[2].padStart(3, "0"); }
+    $("resultado").innerHTML = "";
+    if (!q) return;
+    const ids = DATA.idx[await idBusqueda(q)] || [];
+    if (!ids.length) {
+      $("msgBuscar").innerHTML = "";
+      $("resultado").innerHTML = `<div class="res"><div class="cab no"><div class="est">SIN REGISTRO EN EL PROYECTO</div><div class="cat">No es participante</div>
+        <div class="mot">La cédula <b>${esc(q)}</b> <b>actualmente no es participante del proyecto</b> (no figura como titular, titular secundario ni autorizado). Verificá que el número esté bien escrito.</div></div></div>`;
+      return;
+    }
+    const recs = await Promise.all(ids.map(i => descifrar(DATA.r[i])));
+    VENT.length = 0;
+    $("msgBuscar").textContent = recs.length > 1 ? `Se encontraron ${recs.length} registros con este número.` : "";
+    $("resultado").innerHTML = recs.map(r => ficha(r, q)).join("");
+    $("resultado").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("btnBuscar").onclick = buscar;
+  $("q").addEventListener("keydown", e => { if (e.key === "Enter") buscar(); });
+
+  // ---------- Ficha ----------
+  function rolDe(r, q) {
+    if (q === r.ci) return "";
+    if (q === r.sci) return `Esta cédula es del <b>titular secundario</b> (cambio de titular) del participante <b>${esc(r.n)}</b>.`;
+    if (q === r.aci) return `Esta cédula es del <b>autorizado</b> a cobrar por <b>${esc(r.n)}</b>.`;
+    if (q === r.qci) return `Esta cédula es de quien cobra por <b>${esc(r.n)}</b>.`;
+    return "";
+  }
+  function fila(t, v) { return v ? `<dt>${t}</dt><dd>${esc(v)}</dd>` : ""; }
+
+  // Categorías unificadas que ve el técnico
+  const CAT = {
+    "": "Cobra TMCA 2026",
+    "Cumple, fuera del cierre 17/11": "Pago en 2027",
+    "Plantación posterior al 15/10/2026": "Plantación posterior al 15/10",
+    "Parcela no cumple": "Parcela no cumple",
+    "En revisión": "En revisión",
+    "Deserción": "Deserción",
+        "Modelo 5": "Modelo 5",
+    "Sin plantación": "Sin plantación registrada",
+    "M6 pago completo": "Ciclo de pagos TMCA completo"
+  };
+  const VENT = [];
+  function abrir(i) { const v = VENT[i]; $("modalTit").textContent = v.t; $("modalCuerpo").innerHTML = v.h; $("modal").classList.remove("oculto"); }
+  $("modalX").onclick = () => $("modal").classList.add("oculto");
+  $("modal").addEventListener("click", e => { if (e.target.id === "modal") $("modal").classList.add("oculto"); });
+  window.abrirV = abrir;
+  function boton(t, h, cls = "") { VENT.push({ t, h }); return `<button class="${cls}" onclick="abrirV(${VENT.length - 1})">${t}</button>`; }
+  function dl(...f) { const x = f.join(""); return x ? `<dl>${x}</dl>` : `<p class="msg">Sin datos registrados.</p>`; }
+
+  function ficha(r, q) {
+    const cobra = r.e === "COBRA", pend = r.e === "PENDIENTE";
+    const cls = cobra ? "si" : pend ? "pend" : "no";
+    const est = cobra ? "✅ COBRA EN ESTE PAGO" : pend ? "⏳ NO ENTRA EN ESTE PAGO" : "NO COBRA EN ESTE PAGO";
+    const cat = CAT[r.cat || ""] || r.cat;
+    const rol = rolDe(r, q);
+    const tot = r.tot || (r.rec + r.pen);
+    let h = rol ? `<div class="aviso-ci">${rol}</div>` : "";
+    if (cobra && r.qci && r.qci !== r.ci) {
+      const como = (r.cc || "").toLowerCase().startsWith("autoriz") ? "el AUTORIZADO" : "el TITULAR SECUNDARIO";
+      h += q === r.qci
+        ? `<div class="quien">✅ Le corresponde cobrar a <b>usted</b>, como ${como.toLowerCase()} de <b>${esc(r.n)}</b>. Debe presentarse con su cédula.</div>`
+        : `<div class="quien">👤 Cobra ${como}: <b>${esc(r.qc)}</b> (CI ${ciFmt(r.qci)}). Debe presentarse esa persona con su cédula; el titular <b>no</b> puede cobrar.</div>`;
+    }
+    h += `<div class="res"><div class="cab ${cls}"><div class="est">${est}</div><div class="cat">${esc(cat)}</div><div class="mot">${esc(r.m)}</div></div><div class="cuerpo">`;
+    h += `<div class="clave">
+      <div class="ancho"><small>Titular</small><b>${esc(r.n)}</b></div>
+      <div><small>Cédula</small><b>${ciFmt(r.ci)}</b></div>
+      <div><small>Modelo</small><b>${esc(r.mod || "-")}</b></div>
+      <div class="ancho"><small>Distrito · Localidad</small><b>${esc([r.dis, r.loc].filter(Boolean).join(" · ") || "-")}</b></div>
+      ${cobra ? `<div><small>Sobre</small><b>${esc(r.cod)}</b></div><div><small>Cobra ahora (2026)</small><b>${usd(r.p26)}</b></div>
+      <div class="ancho"><small>Monto</small><b>${r.p27 ? `Cobra ${usd(r.p26)} ahora y ${usd(r.p27)} en 2027` : `Cobra ${usd(r.p26)}: completa el total de su modelo`}</b></div>
+      <div class="ancho"><small>Local y días de entrega</small><b>${esc(r.le)}<br>${esc((r.dent || []).join(" · "))}</b></div>` : ""}
+    </div><div class="botones">`;
+    if (cobra) h += boton("📦 Entrega del código", dl(
+        fila("Código de sobre", r.cod), fila("Cobra", r.qc ? `${r.qc} (CI ${ciFmt(r.qci)})` : ""), fila("Cobra como", r.cc),
+        fila("Local de entrega", r.le), fila("Técnicos", r.tec), fila("Días de entrega", (r.dent || []).join(" · ")),
+        fila("Recuperación", (r.drec || []).join(" · ")), fila("Monto a cobrar ahora", usd(r.p26))) +
+        (r.let ? `<a class="btn-link" href="${VISOR_COBRO}?local=${encodeURIComponent(r.let)}" target="_blank">📍 Ver locales de cobro cercanos</a>` : ""));
+    h += boton("🌱 Fiscalización", dl(
+        fila("Fecha de plantación", r.fpl), fila("Fecha de fiscalización", r.ff), fila("Etapa fiscalizada", r.ef),
+        fila("Prendimiento", r.pf ? r.pf + "%" : ""), fila("Resultado", r.rf), fila("Reposición", [r.frep, r.erep].filter(Boolean).join(" · "))));
+    h += boton("🛰️ Monitoreo y T6", dl(
+        fila("Monitoreo satelital", r.sat), fila("Fecha T6 2026", r.ft6), fila("Prendimiento T6 2026", r.t6 ? parseFloat(r.t6) + "%" : ""),
+        fila("Resultado T6 2026", r.r6), fila("Acción final (Power BI)", r.af)));
+    const cond = "siempre que su parcela siga cumpliendo las condiciones mínimas al momento del pago";
+    let expl;
+    if (cobra && !r.p27) expl = `Con este pago de <b>${usd(r.p26)}</b> completa el total que le corresponde por su modelo (${usd(tot)}). Con esto se cierra su ciclo de pagos TMCA.`;
+    else if (cobra && !r.rec) expl = `Como no había cobrado antes, el total de su modelo (${usd(tot)}) se divide en dos: cobra la mitad ahora (<b>${usd(r.p26)}</b>) y la otra mitad (<b>${usd(r.p27)}</b>) le corresponde en 2027, ${cond}.`;
+    else if (cobra) expl = `Ya cobró ${usd(r.rec)} antes. Del saldo pendiente (${usd(r.pen)}) cobra ahora <b>${usd(r.p26)}</b> y le quedan <b>${usd(r.p27)}</b> para 2027, ${cond}.`;
+    else if (!r.pen && r.rec) expl = `Ya cobró el total que le corresponde por su modelo (${usd(r.rec)}). No tiene saldo pendiente: su ciclo de pagos TMCA está completo.`;
+    else if (tot) expl = `Según su modelo le corresponden ${usd(tot)} en total; ya cobró ${usd(r.rec)} y tiene ${usd(r.pen)} pendiente, que se pagaría solo si cumple las condiciones para acceder al TMCA.`;
+    else expl = "Su modelo no tiene monto TMCA asignado.";
+    h += boton("💵 Montos (USD)", `<p style="font-size:15px;line-height:1.45;margin:0 0 12px">${expl}</p><div class="montos">
+        <div class="monto"><small>Total según modelo</small><b>${usd(tot)}</b></div>
+        <div class="monto"><small>Ya cobró</small><b>${usd(r.rec)}</b><i>${r.c25 ? "Cobró en TMCA 2025" : "No cobró antes"}</i></div>
+        <div class="monto ${cobra ? "dest" : ""}"><small>Cobra ahora (2026)</small><b>${usd(cobra ? r.p26 : 0)}</b></div>
+        <div class="monto"><small>${cobra ? "Queda para 2027" : "Pendiente total"}</small><b>${usd(cobra ? r.p27 : r.pen)}</b></div></div>
+        <table><thead><tr><th>Cuota según modelo</th><th>Monto</th><th>Ya cobrado</th></tr></thead><tbody>
+        ${[0, 1, 2, 3, 4].filter(i => (r.cm[i] || 0) > 0 || ((r.cr || [])[i] || 0) > 0).map(i =>
+          `<tr><td>Pago ${i + 1}</td><td>${usd(r.cm[i])}</td><td>${i < 3 && r.cr[i] ? usd(r.cr[i]) : "-"}</td></tr>`).join("")}</tbody></table>`);
+    h += boton("👤 Participante", dl(
+        fila("Titular", r.n), fila("Cédula titular", ciFmt(r.ci)), r.ct ? fila("Cambio de titular", `Sí → ${r.sec || "-"} (CI ${ciFmt(r.sci)})`) : "",
+        r.au ? fila("Autorizado", `${r.au} (CI ${ciFmt(r.aci)})`) : "", fila("Departamento", r.dep), fila("Distrito", r.dis), fila("Localidad", r.loc),
+        fila("Comunidad", r.com), fila("Modelo", r.mod), fila("Lote / Empresa", [r.lote ? "Lote " + r.lote : "", r.emp].filter(Boolean).join(" · ")),
+        fila("Etapa FAO", r.etapa), fila("Estado", r.est)));
+    if (r.fdes || (r.est || "").toUpperCase() === "INACTIVO")
+      h += boton("🚪 Deserción", dl(fila("Estado", r.est), fila("Fecha de deserción", r.fdes || "Sin fecha registrada")), "alerta");
+    h += `</div></div></div>`;
+    return h;
+  }
+
+  // ---------- Uso sin conexión ----------
+  if ("serviceWorker" in navigator) {
+    addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" }).catch(() => {}));
+  }
+}
+</script>
+</body>
+</html>
