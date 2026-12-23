@@ -19,10 +19,29 @@ const REPO_ID = (() => {
 })();
 
 const APP_CACHE_PREFIX = `proeza-app-${REPO_ID}-`;
-const APP_CACHE = `${APP_CACHE_PREFIX}v2`;
+const APP_CACHE = `${APP_CACHE_PREFIX}v3`;
 const ZONE_CACHE_PREFIX = `proeza-zona-${REPO_ID}-`;
 
+// Archivos que se guardan apenas se abre el portal con internet,
+// para que después funcione sin conexión.
+const PRECARGA = ["./", "./index.html", "./data.json", "./Logo%20PROEZA%20(1).png"];
+
 self.addEventListener("install", event => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(APP_CACHE);
+      for (const ruta of PRECARGA) {
+        try {
+          const url = new URL(ruta, self.registration.scope).href;
+          const r = await fetch(url, { cache: "no-store" });
+          if (r && r.ok) {
+            const clave = ruta === "./" ? new URL("./index.html", self.registration.scope).href : url;
+            await cache.put(new Request(clave, { method: "GET", credentials: "same-origin" }), r);
+          }
+        } catch (e) {}
+      }
+    })()
+  );
   self.skipWaiting();
 });
 
