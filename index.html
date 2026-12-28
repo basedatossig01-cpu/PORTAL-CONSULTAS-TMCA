@@ -78,6 +78,7 @@
     .clave .ancho { grid-column: 1 / -1; }
     .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
     .botones button { height: 44px; font-size: 14px; background: #eef4ee; color: var(--verde); border: 1px solid #cfe0cf; }
+    .botones a.ruta { display: flex; align-items: center; justify-content: center; height: 44px; font-size: 14px; font-weight: bold; border-radius: 10px; text-decoration: none; background: #1565c0; color: white; grid-column: 1 / -1; }
     .botones button.alerta { background: #fdecea; color: #b71c1c; border-color: #f5c6c2; }
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
     .modal.oculto { display: none; }
@@ -311,6 +312,7 @@
       <div class="ancho"><small>Monto</small><b>${r.p27 ? `Cobra ${usd(r.p26)} ahora y ${usd(r.p27)} en 2027` : `Cobra ${usd(r.p26)}: completa el total de su modelo`}</b></div>
       <div class="ancho"><small>Local y días de entrega</small><b>${esc(r.le)}<br>${esc((r.dent || []).join(" · "))}</b></div>` : ""}
     </div><div class="botones">`;
+    if (r.vla && r.vlo) h += `<a class="ruta" href="https://www.google.com/maps/dir/?api=1&destination=${r.vla},${r.vlo}&travelmode=driving" target="_blank" rel="noopener">🏠 Ruta a la vivienda del participante</a>`;
     if (cobra) h += boton("📦 Entrega del código", dl(
         fila("Código de sobre", r.cod), fila("Cobra", r.qc ? `${r.qc} (CI ${ciFmt(r.qci)})` : ""), fila("Cobra como", r.cc),
         fila("Local de entrega", r.le), fila("Técnicos", r.tec), fila("Días de entrega", (r.dent || []).join(" · ")),
