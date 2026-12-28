@@ -129,6 +129,37 @@
 
   let DATA = null, kAes = null, kMac = null;
 
+  // ---------- Registro de uso (Google Sheets) ----------
+  // Pegá entre las comillas la URL de la aplicación web de Apps Script (termina en /exec).
+  const LOG_URL = "https://script.google.com/macros/s/AKfycbwOxO_qxRGYjXeg5NV_zNDjSJYfIGSQcdNkxOAG_Nfc1UeEE7PDluy_VAq0YIx9qQ_JyA/exec";
+  const COLA_KEY = "tmca_log_cola_v1", DISP_KEY = "tmca_log_disp_v1";
+  const logActivo = () => /^https:\/\/script\.google\.com\//.test(LOG_URL);
+  function idDisp() {
+    try { let d = localStorage.getItem(DISP_KEY); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem(DISP_KEY, d); } return d; } catch (e) { return ""; }
+  }
+  const tipoDisp = () => /tablet|ipad/i.test(navigator.userAgent) ? "Tablet" : /mobi|android/i.test(navigator.userAgent) ? "Celular" : "Computadora";
+  function leerCola() { try { return JSON.parse(localStorage.getItem(COLA_KEY) || "[]"); } catch (e) { return []; } }
+  function guardarCola(c) { try { localStorage.setItem(COLA_KEY, JSON.stringify(c.slice(-500))); } catch (e) {} }
+  let enviando = false;
+  async function enviarCola() {
+    if (!logActivo() || enviando || !navigator.onLine) return;
+    const c = leerCola(); if (!c.length) return;
+    enviando = true;
+    try {
+      await fetch(LOG_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(c) });
+      guardarCola(leerCola().slice(c.length));
+    } catch (e) { /* sin conexión: queda en la cola */ }
+    enviando = false;
+  }
+  function registrar(ev) {
+    if (!logActivo()) return;
+    const c = leerCola();
+    c.push(Object.assign({ fecha: new Date().toISOString(), disp: tipoDisp(), id: idDisp(), offline: !navigator.onLine }, ev));
+    guardarCola(c); enviarCola();
+  }
+  addEventListener("online", enviarCola);
+  setTimeout(enviarCola, 3000);
+
   // ---------- Carga de datos ----------
   fetch("data.json", { cache: "no-store" }).catch(() => fetch("data.json"))
     .then(r => r.json())
@@ -167,6 +198,7 @@
       return;
     }
     try { if ($("recordar").checked) localStorage.setItem(CLAVE_KEY, clave); } catch (e) {}
+    registrar({ evento: "Ingreso", auto: !!auto });
     $("pantallaClave").classList.add("oculto");
     $("pantallaBuscar").classList.remove("oculto");
     $("q").focus();
@@ -190,13 +222,18 @@
     $("resultado").innerHTML = "";
     if (!q) return;
     const ids = DATA.idx[await idBusqueda(q)] || [];
+    const tipoQ = /^[A-Z]/.test(q) ? "Código de sobre" : "Cédula";
     if (!ids.length) {
+      registrar({ evento: "Consulta", tipo: tipoQ, res: "NO ENCONTRADO", buscado: q });
       $("msgBuscar").innerHTML = "";
       $("resultado").innerHTML = `<div class="res"><div class="cab no"><div class="est">SIN REGISTRO EN EL PROYECTO</div><div class="cat">No es participante</div>
         <div class="mot">La cédula <b>${esc(q)}</b> <b>actualmente no es participante del proyecto</b> (no figura como titular, titular secundario ni autorizado). Verificá que el número esté bien escrito.</div></div></div>`;
       return;
     }
     const recs = await Promise.all(ids.map(i => descifrar(DATA.r[i])));
+    recs.forEach(r => registrar({ evento: "Consulta", tipo: tipoQ, res: r.e || "", cat: CAT[r.cat || ""] || r.cat || "",
+      sobre: r.cod || "", local: r.le || "", dis: r.dis || "",
+      rol: tipoQ !== "Cédula" ? "" : q === r.ci ? "Titular" : q === r.sci ? "Titular secundario" : q === r.aci ? "Autorizado" : q === r.qci ? "Quien cobra" : "", n: recs.length }));
     VENT.length = 0;
     $("msgBuscar").textContent = recs.length > 1 ? `Se encontraron ${recs.length} registros con este número.` : "";
     $("resultado").innerHTML = recs.map(r => ficha(r, q)).join("");
